@@ -37,7 +37,166 @@ Orchestrator
 - **Stateful sessions** — workflows can pause and resume across Telegram messages
 - **Pluggable agent registry** — register custom specialists with one decorator
 
+## Installation
+
+Requires Python 3.10+.
+
+```bash
+git clone https://github.com/arcskyyyy/agentflow.git
+cd agentflow
+pip install -e ".[dev]"
+```
+
+Verify:
+```bash
+agentflow agents          # lists 6 registered specialists
+pytest -q                 # runs the 19-test suite
+```
+
+## Quickstart
+
+### 1. List available specialist agents
+
+```bash
+agentflow agents
+```
+
+Output:
+```
+researcher  — gathers facts from web, papers, GitHub
+coder       — writes/modifies production code
+reviewer    — reviews artifacts for quality and correctness
+summarizer  — aggregates multiple outputs into one answer
+planner     — decomposes a goal into ordered subtasks
+auditor     — security audits for code or smart contracts
+```
+
+### 2. Run a workflow from YAML (offline, no API key)
+
+```bash
+agentflow run examples/research_debate.yaml --mock
+```
+
+Three researchers run in parallel, then a summarizer synthesizes — finishes in ~0.4s with the mock dispatcher. Use this to validate a workflow shape before paying for tokens.
+
+### 3. Run with a real LLM
+
+Set your provider credentials, then run without `--mock`:
+
+```bash
+export OPENAI_API_KEY="sk-..."
+# Optional: point at any OpenAI-compatible endpoint
+export OPENAI_BASE_URL="https://openrouter.ai/api/v1"
+
+agentflow run examples/smart_contract_audit.yaml \
+    --dispatch-model gpt-4o-mini \
+    --max-parallel 4
+```
+
+### 4. Plan from natural language
+
+```bash
+agentflow plan "audit my Solidity vault contract for reentrancy and oracle issues"
+```
+
+The planner LLM produces a YAML DAG you can review, edit, and run.
+
+### 5. One-shot natural-language run
+
+```bash
+agentflow run --request audit my Solidity vault for reentrancy
+```
+
+Combines planning + execution in one call.
+
+## Writing a Workflow
+
+A workflow is a DAG of tasks. Each task names a specialist agent and may declare upstream dependencies. Independent tasks run in parallel; dependents wait for their predecessors.
+
+```yaml
+name: research-debate
+description: Three researchers gather facts in parallel, then synthesize.
+tasks:
+  - id: r1
+    agent: researcher
+    goal: Find latest open-source LLM benchmarks (2025).
+  - id: r2
+    agent: researcher
+    goal: Find latest closed-source LLM benchmarks (2025).
+  - id: r3
+    agent: researcher
+    goal: Find production cost-per-million-token figures.
+  - id: synth
+    agent: summarizer
+    goal: Compare open vs closed LLMs on benchmarks AND cost. Recommend.
+    depends_on: [r1, r2, r3]
+```
+
+Optional per-task fields:
+
+| Field | Default | Purpose |
+|-------|---------|---------|
+| `context` | `""` | Static background prepended to the prompt |
+| `depends_on` | `[]` | Upstream task IDs whose outputs are stitched into context |
+| `requires_approval` | `false` | Pause and ask the user before dispatching |
+| `max_retries` | `1` | Retry budget for transient failures |
+| `timeout_seconds` | `300` | Hard timeout per task |
+
+See `examples/` for full workflows: `smart_contract_audit.yaml`, `codebase_refactor.yaml`, `research_debate.yaml`.
+
+## Telegram Bot
+
+```python
+import asyncio
+from openai import AsyncOpenAI
+from agentflow.dispatchers import OpenAIDispatcher
+from agentflow.orchestrator import Orchestrator
+from agentflow.telegram_bot import TelegramBot
+
+client = AsyncOpenAI()  # reads OPENAI_API_KEY
+
+def make_orchestrator(progress_cb, approval_cb):
+    return Orchestrator(
+        OpenAIDispatcher(client),
+        on_progress=progress_cb,
+        on_approval_needed=approval_cb,
+    )
+
+bot = TelegramBot(
+    bot_token="<your-telegram-bot-token>",
+    orchestrator_factory=make_orchestrator,
+    llm_client=client,
+    allowed_user_ids={123456789},  # your Telegram user ID
+)
+
+asyncio.run(bot.build_app().run_polling())
+```
+
+In Telegram:
+- `/agents` — list registered specialists
+- `/plan <task>` — plan without running
+- `/run <task>` — plan and execute, stream progress
+- Any plain message — treated as `/run`
+- `/cancel` — abort the active workflow
+
+## Adding Custom Specialists
+
+```python
+from agentflow.registry import register
+from agentflow.types import AgentSpec
+
+register(AgentSpec(
+    name="translator",
+    description="Translates content between languages, preserving technical terms.",
+    system_prompt="You are a translation specialist. Preserve technical terminology in English.",
+    default_tools=["web"],
+))
+```
+
+Once registered, the specialist becomes available to YAML workflows and the natural-language planner.
+
 ## Token Footprint
+
 
 Typical multi-agent run:
 - Workflow parser: ~2K tokens
