@@ -1,0 +1,23 @@
+name: smart-contract-audit
+description: Multi-perspective audit of a Solidity contract for production deployment.
+tasks:
+  - id: plan
+    agent: planner
+    goal: Read the target Solidity file at ./contracts/Vault.sol and outline 4-5 audit angles.
+  - id: sec
+    agent: auditor
+    goal: Audit ./contracts/Vault.sol for reentrancy, access control flaws, and oracle manipulation.
+    depends_on: [plan]
+    requires_approval: true
+  - id: gas
+    agent: reviewer
+    goal: Suggest gas optimizations for ./contracts/Vault.sol without changing semantics.
+    depends_on: [plan]
+  - id: logic
+    agent: reviewer
+    goal: Verify business logic in ./contracts/Vault.sol matches the spec in ./SPEC.md.
+    depends_on: [plan]
+  - id: report
+    agent: summarizer
+    goal: Combine findings into a graded audit report. Severity levels critical/high/medium/low/info.
+    depends_on: [sec, gas, logic]

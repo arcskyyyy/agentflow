@@ -1,0 +1,49 @@
+╭──────────────────────────────── Workflow ─────────────────────────────────╮
+│ smart-contract-audit                                                      │
+│ Multi-perspective audit of a Solidity contract for production deployment. │
+╰───────────────────────────────────────────────────────────────────────────╯
+                                     Tasks                                      
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ ID     ┃ Agent      ┃ Goal                                 ┃ Depends on      ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ plan   │ planner    │ Read the target Solidity file at     │ —               │
+│        │            │ ./contracts/Vault.sol and outline    │                 │
+│        │            │ 4-5 audit angles.                    │                 │
+│ sec    │ auditor    │ Audit ./contracts/Vault.sol for      │ plan            │
+│        │            │ reentrancy, access control flaws,    │                 │
+│        │            │ and oracle manipulation.             │                 │
+│ gas    │ reviewer   │ Suggest gas optimizations for        │ plan            │
+│        │            │ ./contracts/Vault.sol without        │                 │
+│        │            │ changing semantics.                  │                 │
+│ logic  │ reviewer   │ Verify business logic in             │ plan            │
+│        │            │ ./contracts/Vault.sol matches the    │                 │
+│        │            │ spec in ./SPEC.md.                   │                 │
+│ report │ summarizer │ Combine findings into a graded audit │ sec, gas, logic │
+│        │            │ report. Severity levels              │                 │
+│        │            │ critical/high/medium/low/info.       │                 │
+└────────┴────────────┴──────────────────────────────────────┴─────────────────┘
+› Starting workflow wf_8688cc9c: smart-contract-audit
+› Layer 1/3: dispatching 1 task(s) in parallel
+  → planner running planner: Read the target Solidity file at 
+./contracts/Vault.sol and outline 4-5 audit ang
+  → planner completed planner (1,234 tokens)
+› Layer 2/3: dispatching 3 task(s) in parallel
+  → auditor running auditor: Audit ./contracts/Vault.sol for reentrancy, access 
+control flaws, and oracle man
+  → reviewer running reviewer: Suggest gas optimizations for 
+./contracts/Vault.sol without changing semantics.
+  → reviewer running reviewer: Verify business logic in ./contracts/Vault.sol 
+matches the spec in ./SPEC.md.
+  → auditor completed auditor (1,234 tokens)
+  → reviewer completed reviewer (1,234 tokens)
+  → reviewer completed reviewer (1,234 tokens)
+› Layer 3/3: dispatching 1 task(s) in parallel
+  → summarizer running summarizer: Combine findings into a graded audit report. 
+Severity levels critical/high/mediu
+  → summarizer completed summarizer (1,234 tokens)
+
+╭───────────────────────────── Result — completed ─────────────────────────────╮
+│  Combine findings into a graded audit report. Severity levels (saw 445 chars │
+│ of upstream context)                                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+tokens=6,170 duration=0.2s

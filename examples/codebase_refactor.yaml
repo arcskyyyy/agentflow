@@ -1,0 +1,27 @@
+name: codebase-refactor
+description: Map a codebase, identify tech debt, propose a refactor plan with PRs.
+tasks:
+  - id: map
+    agent: researcher
+    goal: Walk the repo at ./ and map the module graph and main entry points.
+  - id: debt
+    agent: reviewer
+    goal: Identify the top 5 tech-debt hotspots using the architecture map from upstream.
+    depends_on: [map]
+  - id: plan
+    agent: planner
+    goal: Propose a phased refactor plan addressing the hotspots. 3-7 phases, ordered.
+    depends_on: [debt]
+  - id: pr1
+    agent: coder
+    goal: Implement phase 1 of the refactor plan as a single PR-ready diff.
+    depends_on: [plan]
+    requires_approval: true
+  - id: review
+    agent: reviewer
+    goal: Review the phase 1 diff for correctness, conventions, and missing tests.
+    depends_on: [pr1]
+  - id: report
+    agent: summarizer
+    goal: Produce a final report with the architecture map, hotspots, plan, diff, and review.
+    depends_on: [map, debt, plan, pr1, review]

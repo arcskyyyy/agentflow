@@ -1,0 +1,62 @@
+╭────────────────────────────── Workflow ───────────────────────────────╮
+│ codebase-refactor                                                     │
+│ Map a codebase, identify tech debt, propose a refactor plan with PRs. │
+╰───────────────────────────────────────────────────────────────────────╯
+                                     Tasks                                      
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ ID     ┃ Agent      ┃ Goal                       ┃ Depends on                ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ map    │ researcher │ Walk the repo at ./ and    │ —                         │
+│        │            │ map the module graph and   │                           │
+│        │            │ main entry points.         │                           │
+│ debt   │ reviewer   │ Identify the top 5         │ map                       │
+│        │            │ tech-debt hotspots using   │                           │
+│        │            │ the architecture map from  │                           │
+│        │            │ upstream.                  │                           │
+│ plan   │ planner    │ Propose a phased refactor  │ debt                      │
+│        │            │ plan addressing the        │                           │
+│        │            │ hotspots. 3-7 phases,      │                           │
+│        │            │ ordered.                   │                           │
+│ pr1    │ coder      │ Implement phase 1 of the   │ plan                      │
+│        │            │ refactor plan as a single  │                           │
+│        │            │ PR-ready diff.             │                           │
+│ review │ reviewer   │ Review the phase 1 diff    │ pr1                       │
+│        │            │ for correctness,           │                           │
+│        │            │ conventions, and missing   │                           │
+│        │            │ tests.                     │                           │
+│ report │ summarizer │ Produce a final report     │ map, debt, plan, pr1,     │
+│        │            │ with the architecture map, │ review                    │
+│        │            │ hotspots, plan, diff, and  │                           │
+│        │            │ review.                    │                           │
+└────────┴────────────┴────────────────────────────┴───────────────────────────┘
+› Starting workflow wf_9b2dd569: codebase-refactor
+› Layer 1/6: dispatching 1 task(s) in parallel
+  → researcher running researcher: Walk the repo at ./ and map the module graph 
+and main entry points.
+  → researcher completed researcher (1,234 tokens)
+› Layer 2/6: dispatching 1 task(s) in parallel
+  → reviewer running reviewer: Identify the top 5 tech-debt hotspots using the 
+architecture map from upstream.
+  → reviewer completed reviewer (1,234 tokens)
+› Layer 3/6: dispatching 1 task(s) in parallel
+  → planner running planner: Propose a phased refactor plan addressing the 
+hotspots. 3-7 phases, ordered.
+  → planner completed planner (1,234 tokens)
+› Layer 4/6: dispatching 1 task(s) in parallel
+  → coder running coder: Implement phase 1 of the refactor plan as a single 
+PR-ready diff.
+  → coder completed coder (1,234 tokens)
+› Layer 5/6: dispatching 1 task(s) in parallel
+  → reviewer running reviewer: Review the phase 1 diff for correctness, 
+conventions, and missing tests.
+  → reviewer completed reviewer (1,234 tokens)
+› Layer 6/6: dispatching 1 task(s) in parallel
+  → summarizer running summarizer: Produce a final report with the architecture 
+map, hotspots, plan, diff, and revi
+  → summarizer completed summarizer (1,234 tokens)
+
+╭───────────────────────────── Result — completed ─────────────────────────────╮
+│  Produce a final report with the architecture map, hotspots,  (saw 708 chars │
+│ of upstream context)                                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+tokens=7,404 duration=0.3s

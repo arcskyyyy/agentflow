@@ -1,0 +1,16 @@
+name: research-debate
+description: Three researchers gather facts in parallel, then a summarizer synthesizes them.
+tasks:
+  - id: r1
+    agent: researcher
+    goal: Find the latest published benchmarks for state-of-the-art open-source LLMs (2025).
+  - id: r2
+    agent: researcher
+    goal: Find the latest commercial closed-source LLM benchmarks (2025).
+  - id: r3
+    agent: researcher
+    goal: Find production cost-per-million-token figures for both open and closed models.
+  - id: synth
+    agent: summarizer
+    goal: Compare open vs closed LLMs on benchmarks AND cost-per-token. Pick a recommendation.
+    depends_on: [r1, r2, r3]

@@ -1,0 +1,39 @@
+╭────────────────────────────────── Workflow ──────────────────────────────────╮
+│ research-debate                                                              │
+│ Three researchers gather facts in parallel, then a summarizer synthesizes    │
+│ them.                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                     Tasks                                      
+┏━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┓
+┃ ID    ┃ Agent      ┃ Goal                                       ┃ Depends on ┃
+┡━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━┩
+│ r1    │ researcher │ Find the latest published benchmarks for   │ —          │
+│       │            │ state-of-the-art open-source LLMs (2025).  │            │
+│ r2    │ researcher │ Find the latest commercial closed-source   │ —          │
+│       │            │ LLM benchmarks (2025).                     │            │
+│ r3    │ researcher │ Find production cost-per-million-token     │ —          │
+│       │            │ figures for both open and closed models.   │            │
+│ synth │ summarizer │ Compare open vs closed LLMs on benchmarks  │ r1, r2, r3 │
+│       │            │ AND cost-per-token. Pick a recommendation. │            │
+└───────┴────────────┴────────────────────────────────────────────┴────────────┘
+› Starting workflow wf_3fae89f4: research-debate
+› Layer 1/2: dispatching 3 task(s) in parallel
+  → researcher running researcher: Find the latest published benchmarks for 
+state-of-the-art open-source LLMs (2025
+  → researcher running researcher: Find the latest commercial closed-source LLM 
+benchmarks (2025).
+  → researcher running researcher: Find production cost-per-million-token 
+figures for both open and closed models.
+  → researcher completed researcher (1,234 tokens)
+  → researcher completed researcher (1,234 tokens)
+  → researcher completed researcher (1,234 tokens)
+› Layer 2/2: dispatching 1 task(s) in parallel
+  → summarizer running summarizer: Compare open vs closed LLMs on benchmarks AND
+cost-per-token. Pick a recommendat
+  → summarizer completed summarizer (1,234 tokens)
+
+╭───────────────────────────── Result — completed ─────────────────────────────╮
+│  Compare open vs closed LLMs on benchmarks AND cost-per-token (saw 346 chars │
+│ of upstream context)                                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+tokens=4,936 duration=0.1s
